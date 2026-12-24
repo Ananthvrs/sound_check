@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundCheck Audio Lab</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter & JetBrains Mono fonts for crisp audio lab typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            bg: '#090b10',
+                            panel: '#111622',
+                            border: '#1e2738',
+                            green: '#00ff9d',
+                            cyan: '#00e5ff',
+                            amber: '#ffb800',
+                            rose: '#ff2a6d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090b10;
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(0, 255, 157, 0.04) 0%, transparent 40%);
+        }
+
+        /* Custom Cyber-Lab Panel Glows */
+        .lab-panel {
+            background-color: #111622;
+            border: 1px solid #1e2738;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .glow-green { box-shadow: 0 0 18px rgba(0, 255, 157, 0.25), inset 0 0 10px rgba(0, 255, 157, 0.1); }
+        .glow-cyan { box-shadow: 0 0 18px rgba(0, 229, 255, 0.25), inset 0 0 10px rgba(0, 229, 255, 0.1); }
+        .glow-amber { box-shadow: 0 0 18px rgba(255, 184, 0, 0.25), inset 0 0 10px rgba(255, 184, 0, 0.1); }
+        .glow-rose { box-shadow: 0 0 22px rgba(255, 42, 109, 0.35), inset 0 0 12px rgba(255, 42, 109, 0.15); }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1b2436;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #00e5ff;
+            border: 2px solid #090b10;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"].range-green::-webkit-slider-thumb {
+            background: #00ff9d;
+            box-shadow: 0 0 10px rgba(0, 255, 157, 0.6);
+        }
+        input[type="range"].range-amber::-webkit-slider-thumb {
+            background: #ffb800;
+            box-shadow: 0 0 10px rgba(255, 184, 0, 0.6);
+        }
+
+        /* Subtle Custom Scrollbar for Event Log */
+        .lab-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .lab-scroll::-webkit-scrollbar-track {
+            background: #0c1018;
+            border-radius: 999px;
+        }
+        .lab-scroll::-webkit-scrollbar-thumb {
+            background: #28344c;
+            border-radius: 999px;
+        }
+        .lab-scroll::-webkit-scrollbar-thumb:hover {
+            background: #00e5ff;
+        }
+
+        /* Responsive Canvas Container */
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-lab-cyan/30 selection:text-white">
+
+    <!-- Top Navigation / Header -->
+    <header class="sticky top-0 z-30 border-b border-lab-border bg-[#090b10]/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lab-cyan/20 to-lab-green/20 border border-lab-cyan/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,229,255,0.2)]">
+                    <!-- Inline SVG Audio Lab Logo -->
+                    <svg class="w-6 h-6 text-lab-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12h3l2-7 4 14 3-9 2 4h6"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                        SoundCheck <span class="text-lab-cyan font-mono text-sm sm:text-base font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-lab-cyan/10 border border-lab-cyan/20">Audio Lab</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Real-Time Speaker Volume & Acoustic Analyzer</p>
+                </div>
+            </div>
+
+            <!-- Primary Mic Control Button -->
+            <div class="flex items-center gap-3">
+                <div id="micStatusPill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-lab-border text-xs font-mono text-slate-400">
+                    <span id="micDot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+                    <span id="micStatusText">MIC STANDBY</span>
+                </div>
+                <button id="toggleMicBtn" class="px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all duration-200 bg-lab-cyan text-slate-950 hover:bg-cyan-300 shadow-[0_0_20px_rgba(0,229,255,0.35)] active:scale-95 cursor-pointer">
+                    <svg id="micIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" x2="12" y1="19" y2="22"/>
+                    </svg>
+                    <span id="toggleMicLabel">Start Mic Analysis</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Non-blocking Inline Error / Notice Banner -->
+    <div id="alertBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        <div class="rounded-xl border border-lab-rose/40 bg-lab-rose/10 px-4 py-3 flex items-center justify-between gap-3 text-sm text-rose-200">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-lab-rose shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span id="alertBannerText">Microphone permission is required to analyze speaker sound.</span>
+            </div>
+            <button id="dismissAlertBtn" class="text-xs font-mono uppercase px-2 py-1 rounded bg-lab-rose/20 hover:bg-lab-rose/30 transition cursor-pointer">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- TOP ROW: Hero Volume Status Gauge + Live dB Readouts + Target Range Controls -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- Status Badge & Live SPL / dB Meter (7 cols on lg) -->
+            <div id="statusCard" class="lg:col-span-7 lab-panel rounded-2xl p-5 flex flex-col justify-between transition-all duration-300">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-slate-400">Speaker Volume Checker</span>
+                        <div class="mt-2 inline-flex items-center gap-2.5 px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/80" id="statusBadge">
+                            <span id="statusDot" class="w-3 h-3 rounded-full bg-slate-500"></span>
+                            <span id="statusText" class="text-lg sm:text-xl font-bold tracking-tight text-slate-300">Silent / No Signal</span>
+                        </div>
+                    </div>
+
+                    <div class="text-right">
+                        <span class="text-xs font-mono uppercase tracking-widest text-slate-400 block">Current Level</span>
+                        <div class="flex items-baseline justify-end gap-1 mt-1">
+                            <span id="currentDbDisplay" class="text-4xl sm:text-5xl font-mono font-bold text-white tracking-tight">--</span>
+                            <span class="text-sm font-mono text-slate-400">dB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Segmented Horizontal dB Bar Gauge with Target Zone Overlay -->
+                <div class="space-y-2 my-3">
+                    <div class="flex justify-between text-[11px] font-mono text-slate-500 px-0.5">
+                        <span>-60 dB</span>
+                        <span>-40 dB</span>
+                        <span>-20 dB</span>
+                        <span>0 dB (Clip)</span>
+                    </div>
+                    <div class="relative h-8 w-full rounded-xl bg-[#090d16] border border-lab-border overflow-hidden">
+                        <!-- Target Optimal Zone Highlight Band -->
+                        <div id="targetZoneOverlay" class="absolute top-0 bottom-0 bg-lab-green/15 border-x border-lab-green/50 z-10 pointer-events-none transition-all duration-150">
+                            <span class="absolute -top-0.5 left-1/2 -translate-x-1/2 text-[9px] font-mono uppercase text-lab-green/80 tracking-wider whitespace-nowrap">TARGET</span>
+                        </div>
+                        <!-- Live Meter Fill -->
+                        <div id="dbBarFill" class="h-full w-0 transition-[width] duration-75 rounded-l-lg bg-gradient-to-r from-lab-cyan via-lab-green to-lab-rose"></div>
+                        <!-- Peak Hold Needle -->
+                        <div id="peakHoldMarker" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_#fff] z-20 transition-[left] duration-100" style="left: 0%;"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono pt-1">
+                        <span class="text-slate-400">Optimal Window: <strong id="optimalRangeLabel" class="text-lab-green">-28 dB to -12 dB</strong></span>
+                        <span id="clipWarningBadge" class="hidden text-lab-rose font-bold animate-pulse">● DISTORTION / CLIPPING DETECTED</span>
+                    </div>
+                </div>
+
+                <!-- Numeric Readouts: RMS Avg, Peak Hold, Reset -->
+                <div class="grid grid-cols-3 gap-3 pt-3 border-t border-lab-border/80">
+                    <div class="rounded-xl bg-[#0c1018] border border-lab-border p-3">
+                        <span class="text-[11px] font-mono uppercase text-slate-400 block">Average (RMS)</span>
+                        <div class="text-lg sm:text-xl font-mono font-bold text-lab-cyan mt-0.5"><span id="avgDbDisplay">--</span> <span class="text-xs font-normal text-slate-500">dB</span></div>
+                    </div>
+                    <div class="rounded-xl bg-[#0c1018] border border-lab-border p-3">
+                        <span class="text-[11px] font-mono uppercase text-slate-400 block">Peak Hold</span>
+                        <div class="text-lg sm:text-xl font-mono font-bold text-lab-amber mt-0.5"><span id="peakDbDisplay">--</span> <span class="text-xs font-normal text-slate-500">dB</span></div>
+                    </div>
+                    <div class="rounded-xl bg-[#0c1018] border border-lab-border p-3 flex flex-col justify-center items-start sm:items-center">
+                        <button id="resetPeakBtn" class="w-full h-full rounded-lg border border-lab-border bg-slate-800/70 hover:bg-slate-700/80 text-xs font-mono uppercase text-slate-200 px-3 py-2 transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-lab-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                            </svg>
+                            Reset Peak
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calibration & Target Range Sliders (5 cols on lg) -->
+            <div class="lg:col-span-5 lab-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                            <svg class="w-4 h-4 text-lab-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                                <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                                <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                                <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                            </svg>
+                            Calibration & Targets
+                        </h2>
+                        <span class="text-[11px] font-mono text-slate-500">Room Tuning</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Adjust your mic baseline offset and define what volume range counts as optimal for your speaker test.</p>
+                </div>
+
+                <!-- Target Min Slider -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-mono">
+                        <label for="targetMinSlider" class="text-slate-300">Target Min dB (Optimal Start)</label>
+                        <span id="targetMinValue" class="text-lab-green font-bold">-28 dB</span>
+                    </div>
+                    <input type="range" id="targetMinSlider" class="w-full range-green" min="-50" max="-15" value="-28" step="1">
+                </div>
+
+                <!-- Target Max Slider -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-mono">
+                        <label for="targetMaxSlider" class="text-slate-300">Target Max dB (Optimal Ceiling)</label>
+                        <span id="targetMaxValue" class="text-lab-green font-bold">-12 dB</span>
+                    </div>
+                    <input type="range" id="targetMaxSlider" class="w-full range-green" min="-35" max="-3" value="-12" step="1">
+                </div>
+
+                <!-- Mic Calibration Offset Slider -->
+                <div class="space-y-1.5 pt-2 border-t border-lab-border/80">
+                    <div class="flex justify-between text-xs font-mono">
+                        <label for="calibrationSlider" class="text-slate-300">Mic Calibration Offset</label>
+                        <span id="calibrationValue" class="text-lab-cyan font-bold">0 dB</span>
+                    </div>
+                    <input type="range" id="calibrationSlider" class="w-full" min="-20" max="20" value="0" step="1">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                        <span>-20 dB (Quiet Mic)</span>
+                        <span>0 dB</span>
+                        <span>+20 dB (Hot Mic)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MIDDLE ROW: Real-Time Spectrum Analyzer & Oscilloscope -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- Frequency Spectrum Analyzer (7 cols) -->
+            <div class="lg:col-span-7 lab-panel rounded-2xl p-4 sm:p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-white">Frequency Spectrum Analyzer</h2>
+                        <p class="text-xs text-slate-400">Live FFT energy distribution (20 Hz – 20 kHz)</p>
+                    </div>
+                    <span class="text-[11px] font-mono px-2 py-1 rounded bg-lab-cyan/10 text-lab-cyan border border-lab-cyan/20">FFT 2048</span>
+                </div>
+                <div class="canvas-wrap h-52 sm:h-60 rounded-xl bg-[#090d16] border border-lab-border">
+                    <canvas id="spectrumCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Live Waveform Oscilloscope (5 cols) -->
+            <div class="lg:col-span-5 lab-panel rounded-2xl p-4 sm:p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-white">Waveform Oscilloscope</h2>
+                        <p class="text-xs text-slate-400">Time-domain signal amplitude</p>
+                    </div>
+                    <span class="text-[11px] font-mono px-2 py-1 rounded bg-lab-green/10 text-lab-green border border-lab-green/20">LIVE SCOPE</span>
+                </div>
+                <div class="canvas-wrap h-52 sm:h-60 rounded-xl bg-[#090d16] border border-lab-border">
+                    <canvas id="waveformCanvas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM ROW: Frequency Band Balance | Test Signal Generator | Event Log -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+            
+            <!-- Frequency Band Balance Monitor (4 cols) -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-white">Frequency Band Balance</h2>
+                    <p class="text-xs text-slate-400">Monitor speaker tone energy across key bands</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Bass -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-300 font-semibold">Bass <span class="text-slate-500 font-normal">(20–250 Hz)</span></span>
+                            <span id="bassPct" class="text-lab-cyan">0%</span>
+                        </div>
+                        <div class="h-3.5 w-full rounded-full bg-[#090d16] border border-lab-border overflow-hidden">
+                            <div id="bassBar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 to-lab-cyan transition-[width] duration-75"></div>
+                        </div>
+                    </div>
+
+                    <!-- Mid / Voice -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-300 font-semibold">Mid / Voice <span class="text-slate-500 font-normal">(250–4 kHz)</span></span>
+                            <span id="midPct" class="text-lab-green">0%</span>
+                        </div>
+                        <div class="h-3.5 w-full rounded-full bg-[#090d16] border border-lab-border overflow-hidden">
+                            <div id="midBar" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-500 to-lab-green transition-[width] duration-75"></div>
+                        </div>
+                    </div>
+
+                    <!-- Treble -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-mono">
+                            <span class="text-slate-300 font-semibold">Treble <span class="text-slate-500 font-normal">(4–20 kHz)</span></span>
+                            <span id="treblePct" class="text-lab-amber">0%</span>
+                        </div>
+                        <div class="h-3.5 w-full rounded-full bg-[#090d16] border border-lab-border overflow-hidden">
+                            <div id="trebleBar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-500 to-lab-rose transition-[width] duration-75"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Built-in Speaker Test Signal Generator (4 cols) -->
+            <div class="lg:col-span-4 lab-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-white flex items-center justify-between">
+                        <span>Test Signal Generator</span>
+                        <span id="genStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                    </h2>
+                    <p class="text-xs text-slate-400">Play a reference tone through your speaker to verify level</p>
+                </div>
+
+                <!-- Tone Type Selector -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button data-tone="sine1k" class="tone-btn px-2 py-2.5 rounded-xl text-xs font-mono font-semibold border border-lab-cyan/60 bg-lab-cyan/15 text-lab-cyan transition cursor-pointer">
+                        1 kHz Ref
+                    </button>
+                    <button data-tone="pink" class="tone-btn px-2 py-2.5 rounded-xl text-xs font-mono font-semibold border border-lab-border bg-[#0c1018] text-slate-400 hover:text-white transition cursor-pointer">
+                        Pink Noise
+                    </button>
+                    <button data-tone="bass100" class="tone-btn px-2 py-2.5 rounded-xl text-xs font-mono font-semibold border border-lab-border bg-[#0c1018] text-slate-400 hover:text-white transition cursor-pointer">
+                        100 Hz Bass
+                    </button>
+                </div>
+
+                <!-- Safe Output Volume Slider -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-mono">
+                        <label for="toneVolumeSlider" class="text-slate-300">Generator Output (Safe)</label>
+                        <span id="toneVolumeValue" class="text-lab-amber font-bold">15%</span>
+                    </div>
+                    <input type="range" id="toneVolumeSlider" class="w-full range-amber" min="1" max="50" value="15" step="1">
+                </div>
+
+                <!-- Play / Stop Toggle -->
+                <button id="toggleToneBtn" class="w-full py-2.5 rounded-xl font-semibold text-sm border border-lab-green/40 bg-lab-green/10 text-lab-green hover:bg-lab-green/20 transition active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+                    <svg id="toneIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <span id="toggleToneLabel">Play Test Signal</span>
+                </button>
+            </div>
+
+            <!-- Peak Alert & Event Log (4 cols) -->
+            <div class="md:col-span-2 lg:col-span-4 lab-panel rounded-2xl p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-white">Peak Alert & Event Log</h2>
+                        <p class="text-xs text-slate-400">Tracks low drops and clipping events</p>
+                    </div>
+                    <button id="clearLogBtn" class="text-[11px] font-mono uppercase px-2.5 py-1 rounded-lg border border-lab-border bg-slate-800/70 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                        Clear
+                    </button>
+                </div>
+                <div id="eventLog" class="lab-scroll flex-1 min-h-[140px] max-h-[168px] overflow-y-auto rounded-xl bg-[#090d16] border border-lab-border p-3 space-y-2 text-xs font-mono">
+                    <div class="text-slate-500 italic">Waiting for audio input... Click "Start Mic Analysis" to begin.</div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-lab-border py-3 text-center text-[11px] font-mono text-slate-500">
+        SoundCheck Audio Lab • All audio processing runs locally in your browser via Web Audio API.
+    </footer>
+
+    <script>
+        /**
+         * SoundCheck Audio Lab
+         * Self-contained real-time microphone analyzer & speaker volume verification tool.
+         */
+        (() => {
+            // --- DOM References ---
+            const toggleMicBtn = document.getElementById('toggleMicBtn');
+            const toggleMicLabel = document.getElementById('toggleMicLabel');
+            const micDot = document.getElementById('micDot');
+            const micStatusText = document.getElementById('micStatusText');
+
+            const alertBanner = document.getElementById('alertBanner');
+            const alertBannerText = document.getElementById('alertBannerText');
+            const dismissAlertBtn = document.getElementById('dismissAlertBtn');
+
+            const statusCard = document.getElementById('statusCard');
+            const statusBadge = document.getElementById('statusBadge');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            const currentDbDisplay = document.getElementById('currentDbDisplay');
+            const avgDbDisplay = document.getElementById('avgDbDisplay');
+            const peakDbDisplay = document.getElementById('peakDbDisplay');
+            const dbBarFill = document.getElementById('dbBarFill');
+            const peakHoldMarker = document.getElementById('peakHoldMarker');
+            const targetZoneOverlay = document.getElementById('targetZoneOverlay');
+            const optimalRangeLabel = document.getElementById('optimalRangeLabel');
+            const clipWarningBadge = document.getElementById('clipWarningBadge');
+            const resetPeakBtn = document.getElementById('resetPeakBtn');
+
+            const targetMinSlider = document.getElementById('targetMinSlider');
+            const targetMaxSlider = document.getElementById('targetMaxSlider');
+            const calibrationSlider = document.getElementById('calibrationSlider');
+            const targetMinValue = document.getElementById('targetMinValue');
+            const targetMaxValue = document.getElementById('targetMaxValue');
+            const calibrationValue = document.getElementById('calibrationValue');
+
+            const spectrumCanvas = document.getElementById('spectrumCanvas');
+            const waveformCanvas = document.getElementById('waveformCanvas');
+            const specCtx = spectrumCanvas.getContext('2d');
+            const waveCtx = waveformCanvas.getContext('2d');
+
+            const bassBar = document.getElementById('bassBar');
+            const midBar = document.getElementById('midBar');
+            const trebleBar = document.getElementById('trebleBar');
+            const bassPct = document.getElementById('bassPct');
+            const midPct = document.getElementById('midPct');
+            const treblePct = document.getElementById('treblePct');
+
+            const toneButtons = document.querySelectorAll('.tone-btn');
+            const toneVolumeSlider = document.getElementById('toneVolumeSlider');
+            const toneVolumeValue = document.getElementById('toneVolumeValue');
+            const toggleToneBtn = document.getElementById('toggleToneBtn');
+            const toggleToneLabel = document.getElementById('toggleToneLabel');
+            const genStatusDot = document.getElementById('genStatusDot');
+
+            const eventLog = document.getElementById('eventLog');
+            const clearLogBtn = document.getElementById('clearLogBtn');
+
+            // --- Audio & Analyzer State ---
+            let audioCtx = null;
+            let analyser = null;
+            let micStream = null;
+            let micSource = null;
+            let isMicRunning = false;
+            let animationId = null;
+
+            let timeData = null;
+            let freqData = null;
+
+            // Smoothing & Stats
+            const DB_FLOOR = -60;
+            const DB_CEIL = 0;
+            let peakDb = DB_FLOOR;
+            let rmsHistory = [];
+            const MAX_RMS_HISTORY = 30;
+            let lastLoggedState = '';
+            let lastLogTime = 0;
+
+            // Target & Calibration Parameters
+            let targetMinDb = parseInt(targetMinSlider.value, 10);
+            let targetMaxDb = parseInt(targetMaxSlider.value, 10);
+            let calibrationOffset = parseInt(calibrationSlider.value, 10);
+
+            // Signal Generator State
+            let genCtx = null;
+            let genNode = null;
+            let genGain = null;
+            let isTonePlaying = false;
+            let selectedTone = 'sine1k';
+
+            // --- Helper: Show Non-Blocking Alert Banner ---
+            function showAlert(msg) {
+                alertBannerText.textContent = msg;
+                alertBanner.classList.remove('hidden');
+            }
+            dismissAlertBtn.addEventListener('click', () => alertBanner.classList.add('hidden'));
+
+            // --- Helper: Log Event ---
+            function addLog(message, type = 'info') {
+                // Remove placeholder text if present
+                const placeholder = eventLog.querySelector('.italic');
+                if (placeholder) placeholder.remove();
+
+                const now = new Date();
+                const ts = now.toTimeString().slice(0, 8);
+                const row = document.createElement('div');
+                row.className = 'flex items-start gap-2 border-b border-slate-800/70 pb-1.5';
+
+                let colorClass = 'text-slate-300';
+                if (type === 'clip') colorClass = 'text-lab-rose font-semibold';
+                else if (type === 'low') colorClass = 'text-lab-cyan';
+                else if (type === 'optimal') colorClass = 'text-lab-green';
+                else if (type === 'warn') colorClass = 'text-lab-amber';
+
+                row.innerHTML = `<span class="text-slate-500 shrink-0">[${ts}]</span><span class="${colorClass}">${message}</span>`;
+                eventLog.prepend(row);
+
+                // Keep max 40 entries
+                while (eventLog.children.length > 40) {
+                    eventLog.lastChild.remove();
+                }
+            }
+
+            clearLogBtn.addEventListener('click', () => {
+                eventLog.innerHTML = '<div class="text-slate-500 italic">Log cleared. Monitoring active...</div>';
+            });
+
+            // --- Helper: Map dB (-60 to 0) to Percentage (0 to 100) ---
+            function dbToPercent(db) {
+                const clamped = Math.max(DB_FLOOR, Math.min(DB_CEIL, db));
+                return ((clamped - DB_FLOOR) / (DB_CEIL - DB_FLOOR)) * 100;
+            }
+
+            // --- Update Target Zone Visual Overlay ---
+            function updateTargetOverlay() {
+                if (targetMinDb >= targetMaxDb - 2) {
+                    targetMaxDb = Math.min(-3, targetMinDb + 2);
+                    targetMaxSlider.value = targetMaxDb;
+                }
+                const leftPct = dbToPercent(targetMinDb);
+                const rightPct = dbToPercent(targetMaxDb);
+                targetZoneOverlay.style.left = `${leftPct}%`;
+                targetZoneOverlay.style.width = `${Math.max(2, rightPct - leftPct)}%`;
+
+                targetMinValue.textContent = `${targetMinDb} dB`;
+                targetMaxValue.textContent = `${targetMaxDb} dB`;
+                optimalRangeLabel.textContent = `${targetMinDb} dB to ${targetMaxDb} dB`;
+            }
+
+            targetMinSlider.addEventListener('input', (e) => {
+                targetMinDb = parseInt(e.target.value, 10);
+                updateTargetOverlay();
+            });
+            targetMaxSlider.addEventListener('input', (e) => {
+                targetMaxDb = parseInt(e.target.value, 10);
+                updateTargetOverlay();
+            });
+            calibrationSlider.addEventListener('input', (e) => {
+                calibrationOffset = parseInt(e.target.value, 10);
+                const sign = calibrationOffset > 0 ? '+' : '';
+                calibrationValue.textContent = `${sign}${calibrationOffset} dB`;
+            });
+            resetPeakBtn.addEventListener('click', () => {
+                peakDb = DB_FLOOR;
+                peakDbDisplay.textContent = '--';
+                peakHoldMarker.style.left = '0%';
+                addLog('Peak Hold meter reset.', 'info');
+            });
+
+            // --- Responsive Canvas Resizing ---
+            function resizeCanvases() {
+                const dpr = window.devicePixelRatio || 1;
+                [spectrumCanvas, waveformCanvas].forEach((canvas) => {
+                    const rect = canvas.parentElement.getBoundingClientRect();
+                    canvas.width = Math.max(10, rect.width * dpr);
+                    canvas.height = Math.max(10, rect.height * dpr);
+                    const ctx = canvas.getContext('2d');
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                });
+                if (!isMicRunning) drawIdleCanvases();
+            }
+
+            function drawIdleCanvases() {
+                // Idle Spectrum Grid
+                const sw = spectrumCanvas.clientWidth;
+                const sh = spectrumCanvas.clientHeight;
+                specCtx.clearRect(0, 0, sw, sh);
+                specCtx.strokeStyle = 'rgba(30, 39, 56, 0.7)';
+                specCtx.lineWidth = 1;
+                for (let i = 1; i < 4; i++) {
+                    const y = (sh / 4) * i;
+                    specCtx.beginPath();
+                    specCtx.moveTo(0, y);
+                    specCtx.lineTo(sw, y);
+                    specCtx.stroke();
+                }
+
+                // Idle Waveform Center Line
+                const ww = waveformCanvas.clientWidth;
+                const wh = waveformCanvas.clientHeight;
+                waveCtx.clearRect(0, 0, ww, wh);
+                waveCtx.strokeStyle = 'rgba(0, 229, 255, 0.25)';
+                waveCtx.lineWidth = 2;
+                waveCtx.beginPath();
+                waveCtx.moveTo(0, wh / 2);
+                waveCtx.lineTo(ww, wh / 2);
+                waveCtx.stroke();
+            }
+
+            window.addEventListener('resize', resizeCanvases);
+
+            // --- Start / Stop Microphone ---
+            async function startMic() {
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('Your browser does not support Web Audio microphone capture.');
+                    }
+
+                    alertBanner.classList.add('hidden');
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    micStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: false,
+                            noiseSuppression: false,
+                            autoGainControl: false
+                        }
+                    });
+
+                    micSource = audioCtx.createMediaStreamSource(micStream);
+                    analyser = audioCtx.createAnalyser();
+                    analyser.fftSize = 2048;
+                    analyser.smoothingTimeConstant = 0.8;
+
+                    micSource.connect(analyser);
+
+                    timeData = new Float32Array(analyser.fftSize);
+                    freqData = new Uint8Array(analyser.frequencyBinCount);
+
+                    isMicRunning = true;
+                    toggleMicLabel.textContent = 'Stop Mic Analysis';
+                    toggleMicBtn.classList.remove('bg-lab-cyan', 'text-slate-950', 'hover:bg-cyan-300');
+                    toggleMicBtn.classList.add('bg-lab-rose', 'text-white', 'hover:bg-rose-500');
+                    micDot.className = 'w-2 h-2 rounded-full bg-lab-green animate-pulse';
+                    micStatusText.textContent = 'MIC LIVE';
+                    micStatusText.classList.add('text-lab-green');
+
+                    addLog('Microphone analysis started (raw unprocessed audio).', 'optimal');
+                    renderLoop();
+                } catch (err) {
+                    console.error(err);
+                    showAlert(`Could not access microphone: ${err.message || 'Permission denied.'}`);
+                }
+            }
+
+            function stopMic() {
+                isMicRunning = false;
+                if (animationId) cancelAnimationFrame(animationId);
+                if (micStream) {
+                    micStream.getTracks().forEach(t => t.stop());
+                    micStream = null;
+                }
+                if (audioCtx) {
+                    audioCtx.close();
+                    audioCtx = null;
+                }
+
+                toggleMicLabel.textContent = 'Start Mic Analysis';
+                toggleMicBtn.classList.add('bg-lab-cyan', 'text-slate-950', 'hover:bg-cyan-300');
+                toggleMicBtn.classList.remove('bg-lab-rose', 'text-white', 'hover:bg-rose-500');
+                micDot.className = 'w-2 h-2 rounded-full bg-slate-600';
+                micStatusText.textContent = 'MIC STANDBY';
+                micStatusText.classList.remove('text-lab-green');
+
+                setVolumeStatus('silent');
+                currentDbDisplay.textContent = '--';
+                avgDbDisplay.textContent = '--';
+                dbBarFill.style.width = '0%';
+                drawIdleCanvases();
+                addLog('Microphone analysis stopped.', 'info');
+            }
+
+            toggleMicBtn.addEventListener('click', () => {
+                if (isMicRunning) stopMic();
+                else startMic();
+            });
+
+            // --- Status UI Updater ---
+            function setVolumeStatus(state) {
+                statusCard.classList.remove('glow-green', 'glow-cyan', 'glow-amber', 'glow-rose');
+                clipWarningBadge.classList.add('hidden');
+
+                if (state === 'silent') {
+                    statusText.textContent = 'Silent / No Signal';
+                    statusText.className = 'text-lg sm:text-xl font-bold tracking-tight text-slate-300';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-slate-500';
+                    statusBadge.className = 'mt-2 inline-flex items-center gap-2.5 px-4 py-2 rounded-xl border border-slate-700 bg-slate-900/80';
+                } else if (state === 'low') {
+                    statusText.textContent = 'Too Low';
+                    statusText.className = 'text-lg sm:text-xl font-bold tracking-tight text-lab-cyan';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-lab-cyan';
+                    statusBadge.className = 'mt-2 inline-flex items-center gap-2.5 px-4 py-2 rounded-xl border border-lab-cyan/50 bg-lab-cyan/10';
+                    statusCard.classList.add('glow-cyan');
+                } else if (state === 'optimal') {
+                    statusText.textContent = 'Optimal / Correct Level';
+                    statusText.className = 'text-lg sm:text-xl font-bold tracking-tight text-lab-green';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-lab-green animate-pulse';
+                    statusBadge.className = 'mt-2 inline-flex items-center gap-2.5 px-4 py-2 rounded-xl border border-lab-green/50 bg-lab-green/10';
+                    statusCard.classList.add('glow-green');
+                } else if (state === 'loud') {
+                    statusText.textContent = 'Loud / High';
+                    statusText.className = 'text-lg sm:text-xl font-bold tracking-tight text-lab-amber';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-lab-amber';
+                    statusBadge.className = 'mt-2 inline-flex items-center gap-2.5 px-4 py-2 rounded-xl border border-lab-amber/50 bg-lab-amber/10';
+                    statusCard.classList.add('glow-amber');
+                } else if (state === 'clip') {
+                    statusText.textContent = 'Clipping / Distortion Risk';
+                    statusText.className = 'text-lg sm:text-xl font-bold tracking-tight text-lab-rose';
+                    statusDot.className = 'w-3 h-3 rounded-full bg-lab-rose animate-ping';
+                    statusBadge.className = 'mt-2 inline-flex items-center gap-2.5 px-4 py-2 rounded-xl border border-lab-rose/60 bg-lab-rose/15';
+                    statusCard.classList.add('glow-rose');
+                    clipWarningBadge.classList.remove('hidden');
+                }
+
+                // Throttled Event Logging on State Transitions
+                const now = performance.now();
+                if (state !== lastLoggedState && now - lastLogTime > 1200) {
+                    if (state === 'clip') addLog('Clipping warning! Speaker output is overloading the mic.', 'clip');
+                    else if (state === 'low' && lastLoggedState !== 'silent') addLog('Speaker volume dropped below target minimum.', 'low');
+                    else if (state === 'optimal' && lastLoggedState !== 'silent') addLog('Speaker volume is now inside the optimal zone.', 'optimal');
+                    else if (state === 'loud') addLog('Speaker level is above target ceiling (High).', 'warn');
+
+                    lastLoggedState = state;
+                    lastLogTime = now;
+                }
+            }
+
+            // --- Main Real-Time Audio Analysis & Drawing Loop ---
+            function renderLoop() {
+                if (!isMicRunning) return;
+                animationId = requestAnimationFrame(renderLoop);
+
+                analyser.getFloatTimeDomainData(timeData);
+                analyser.getByteFrequencyData(freqData);
+
+                // 1. Compute RMS & Peak dB
+                let sumSquares = 0;
+                let maxSample = 0;
+                for (let i = 0; i < timeData.length; i++) {
+                    const s = timeData[i];
+                    sumSquares += s * s;
+                    const abs = Math.abs(s);
+                    if (abs > maxSample) maxSample = abs;
+                }
+                const rms = Math.sqrt(sumSquares / timeData.length);
+                let db = rms > 0.00001 ? 20 * Math.log10(rms) : DB_FLOOR;
+                db += calibrationOffset;
+                db = Math.max(DB_FLOOR, Math.min(DB_CEIL, db));
+
+                // Smooth Average RMS History
+                rmsHistory.push(db);
+                if (rmsHistory.length > MAX_RMS_HISTORY) rmsHistory.shift();
+                const avgDb = rmsHistory.reduce((a, b) => a + b, 0) / rmsHistory.length;
+
+                // Peak Hold
+                if (db > peakDb) peakDb = db;
+
+                // Update Numeric Displays & Meter Bar
+                currentDbDisplay.textContent = db.toFixed(1);
+                avgDbDisplay.textContent = avgDb.toFixed(1);
+                peakDbDisplay.textContent = peakDb.toFixed(1);
+
+                dbBarFill.style.width = `${dbToPercent(db)}%`;
+                peakHoldMarker.style.left = `calc(${dbToPercent(peakDb)}% - 2px)`;
+
+                // Determine Status
+                if (db <= -50) {
+                    setVolumeStatus('silent');
+                } else if (db >= -3 || maxSample >= 0.96) {
+                    setVolumeStatus('clip');
+                } else if (db > targetMaxDb) {
+                    setVolumeStatus('loud');
+                } else if (db >= targetMinDb && db <= targetMaxDb) {
+                    setVolumeStatus('optimal');
+                } else {
+                    setVolumeStatus('low');
+                }
+
+                // 2. Frequency Band Balance (Bass: 20-250 Hz, Mid: 250-4000 Hz, Treble: 4000-20000 Hz)
+                const sampleRate = audioCtx.sampleRate;
+                const binSize = sampleRate / analyser.fftSize;
+
+                const getBandAverage = (lowHz, highHz) => {
+                    const startBin = Math.max(0, Math.floor(lowHz / binSize));
+                    const endBin = Math.min(freqData.length - 1, Math.ceil(highHz / binSize));
+                    let sum = 0;
+                    let count = 0;
+                    for (let i = startBin; i <= endBin; i++) {
+                        sum += freqData[i];
+                        count++;
+                    }
+                    return count > 0 ? Math.round((sum / count / 255) * 100) : 0;
+                };
+
+                const bass = getBandAverage(20, 250);
+                const mid = getBandAverage(250, 4000);
+                const treble = getBandAverage(4000, 20000);
+
+                bassBar.style.width = `${bass}%`;
+                midBar.style.width = `${mid}%`;
+                trebleBar.style.width = `${treble}%`;
+                bassPct.textContent = `${bass}%`;
+                midPct.textContent = `${mid}%`;
+                treblePct.textContent = `${treble}%`;
+
+                // 3. Draw Spectrum Analyzer Canvas
+                const sw = spectrumCanvas.clientWidth;
+                const sh = spectrumCanvas.clientHeight;
+                specCtx.clearRect(0, 0, sw, sh);
+
+                // Subtle horizontal reference grid
+                specCtx.strokeStyle = 'rgba(30, 39, 56, 0.55)';
+                specCtx.lineWidth = 1;
+                for (let i = 1; i < 4; i++) {
+                    const y = (sh / 4) * i;
+                    specCtx.beginPath();
+                    specCtx.moveTo(0, y);
+                    specCtx.lineTo(sw, y);
+                    specCtx.stroke();
+                }
+
+                const barCount = 64;
+                const gap = 2;
+                const barWidth = (sw - gap * barCount) / barCount;
+                const grad = specCtx.createLinearGradient(0, sh, 0, 0);
+                grad.addColorStop(0, '#00e5ff');
+                grad.addColorStop(0.55, '#00ff9d');
+                grad.addColorStop(0.85, '#ffb800');
+                grad.addColorStop(1, '#ff2a6d');
+
+                specCtx.fillStyle = grad;
+                for (let i = 0; i < barCount; i++) {
+                    // Logarithmic-ish mapping so lower frequencies get nice resolution
+                    const idx = Math.floor(Math.pow(i / barCount, 1.7) * (freqData.length * 0.6));
+                    const val = freqData[idx] / 255;
+                    const barHeight = Math.max(2, val * (sh - 10));
+                    const x = i * (barWidth + gap);
+                    specCtx.fillRect(x, sh - barHeight, barWidth, barHeight);
+                }
+
+                // 4. Draw Waveform Oscilloscope Canvas
+                const ww = waveformCanvas.clientWidth;
+                const wh = waveformCanvas.clientHeight;
+                waveCtx.clearRect(0, 0, ww, wh);
+
+                waveCtx.strokeStyle = 'rgba(30, 39, 56, 0.6)';
+                waveCtx.lineWidth = 1;
+                waveCtx.beginPath();
+                waveCtx.moveTo(0, wh / 2);
+                waveCtx.lineTo(ww, wh / 2);
+                waveCtx.stroke();
+
+                waveCtx.lineWidth = 2;
+                waveCtx.strokeStyle = db >= -3 ? '#ff2a6d' : '#00ff9d';
+                waveCtx.shadowBlur = 8;
+                waveCtx.shadowColor = db >= -3 ? 'rgba(255,42,109,0.6)' : 'rgba(0,255,157,0.5)';
+                waveCtx.beginPath();
+
+                const sliceWidth = ww / timeData.length;
+                let x = 0;
+                for (let i = 0; i < timeData.length; i++) {
+                    const y = (wh / 2) + (timeData[i] * (wh * 0.45));
+                    if (i === 0) waveCtx.moveTo(x, y);
+                    else waveCtx.lineTo(x, y);
+                    x += sliceWidth;
+                }
+                waveCtx.stroke();
+                waveCtx.shadowBlur = 0;
+            }
+
+            // --- Built-in Speaker Test Signal Generator ---
+            toneButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    selectedTone = btn.dataset.tone;
+                    toneButtons.forEach(b => {
+                        b.className = 'tone-btn px-2 py-2.5 rounded-xl text-xs font-mono font-semibold border border-lab-border bg-[#0c1018] text-slate-400 hover:text-white transition cursor-pointer';
+                    });
+                    btn.className = 'tone-btn px-2 py-2.5 rounded-xl text-xs font-mono font-semibold border border-lab-cyan/60 bg-lab-cyan/15 text-lab-cyan transition cursor-pointer';
+                    if (isTonePlaying) {
+                        stopTone();
+                        startTone();
+                    }
+                });
+            });
+
+            toneVolumeSlider.addEventListener('input', (e) => {
+                const vol = parseInt(e.target.value, 10);
+                toneVolumeValue.textContent = `${vol}%`;
+                if (genGain && genCtx) {
+                    genGain.gain.setTargetAtTime(vol / 100, genCtx.currentTime, 0.05);
+                }
+            });
+
+            function createPinkNoiseBuffer(ctx) {
+                const bufferSize = ctx.sampleRate * 2;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const output = buffer.getChannelData(0);
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+                    b6 = white * 0.115926;
+                }
+                return buffer;
+            }
+
+            function startTone() {
+                genCtx = new (window.AudioContext || window.webkitAudioContext)();
+                genGain = genCtx.createGain();
+                genGain.gain.value = parseInt(toneVolumeSlider.value, 10) / 100;
+                genGain.connect(genCtx.destination);
+
+                if (selectedTone === 'pink') {
+                    const bufferSource = genCtx.createBufferSource();
+                    bufferSource.buffer = createPinkNoiseBuffer(genCtx);
+                    bufferSource.loop = true;
+                    bufferSource.connect(genGain);
+                    bufferSource.start();
+                    genNode = bufferSource;
+                } else {
+                    const osc = genCtx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.value = selectedTone === 'bass100' ? 100 : 1000;
+                    osc.connect(genGain);
+                    osc.start();
+                    genNode = osc;
+                }
+
+                isTonePlaying = true;
+                toggleToneLabel.textContent = 'Stop Test Signal';
+                toggleToneBtn.className = 'w-full py-2.5 rounded-xl font-semibold text-sm border border-lab-rose/50 bg-lab-rose/15 text-lab-rose hover:bg-lab-rose/25 transition active:scale-95 cursor-pointer flex items-center justify-center gap-2';
+                genStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-lab-green animate-pulse';
+            }
+
+            function stopTone() {
+                if (genNode) {
+                    try { genNode.stop(); } catch (_) {}
+                    genNode = null;
+                }
+                if (genCtx) {
+                    genCtx.close();
+                    genCtx = null;
+                }
+                isTonePlaying = false;
+                toggleToneLabel.textContent = 'Play Test Signal';
+                toggleToneBtn.className = 'w-full py-2.5 rounded-xl font-semibold text-sm border border-lab-green/40 bg-lab-green/10 text-lab-green hover:bg-lab-green/20 transition active:scale-95 cursor-pointer flex items-center justify-center gap-2';
+                genStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600';
+            }
+
+            toggleToneBtn.addEventListener('click', () => {
+                if (isTonePlaying) stopTone();
+                else startTone();
+            });
+
+            // Initialize UI
+            updateTargetOverlay();
+            resizeCanvases();
+        })();
+    </script>
+</body>
+</html>
